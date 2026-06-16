@@ -26,6 +26,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
@@ -40,6 +45,10 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +81,22 @@ fun PantallaBloqueo(navController: NavController) {
     // Contexto para abrir la camara nativa
     val context = LocalContext.current
 
+    // Estados para la hora y fecha en vivo
+    var horaActual by remember { mutableStateOf("") }
+    var fechaActual by remember { mutableStateOf("") }
+
+    // Se actualiza cada segundo con la hora del dispositivo/PC
+    LaunchedEffect(Unit) {
+        while (true) {
+            val ahora = Date()
+            horaActual = SimpleDateFormat("H:mm", Locale.getDefault()).format(ahora)
+            fechaActual = SimpleDateFormat("EEEE dd/MM", Locale("es", "MX"))
+                .format(ahora)
+                .replaceFirstChar { it.uppercase() } // primera letra en mayuscula
+            delay(1000)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -87,7 +112,7 @@ fun PantallaBloqueo(navController: NavController) {
 
         // Hora
         Text(
-            text = "6:17",
+            text = horaActual,
             color = Color.White,
             fontSize = 90.sp,
             fontWeight = FontWeight.Light
@@ -95,7 +120,7 @@ fun PantallaBloqueo(navController: NavController) {
 
         // Fecha
         Text(
-            text = "Thursday 06/04",
+            text = fechaActual,
             color = Color.White,
             fontSize = 20.sp
         )

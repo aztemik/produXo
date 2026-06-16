@@ -58,6 +58,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.paint
@@ -73,6 +77,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // Modelo de cada app. "accion" es lo que pasa al tocarla (por defecto no hace nada)
 data class AppInfo(
@@ -150,6 +158,20 @@ fun PaginaPrincipal(modifier: Modifier = Modifier) {
     // Contexto para abrir apps nativas
     val context = LocalContext.current
 
+    // Estados para la hora y fecha en vivo
+    var horaActual by remember { mutableStateOf("") }
+    var fechaActual by remember { mutableStateOf("") }
+
+    // Se actualiza cada segundo con la hora del dispositivo/PC
+    LaunchedEffect(Unit) {
+        while (true) {
+            val ahora = Date()
+            horaActual = SimpleDateFormat("H:mm", Locale.getDefault()).format(ahora)
+            fechaActual = SimpleDateFormat("EEE, MMMM dd", Locale.getDefault()).format(ahora)
+            delay(1000)
+        }
+    }
+
     val apps = listOf(
         AppInfo("Proton VPN", Icons.Filled.VpnKey, Color(0xFF6D4AFF)),
         AppInfo("Translate", Icons.Filled.Translate, Color(0xFF4285F4)),
@@ -217,13 +239,13 @@ fun PaginaPrincipal(modifier: Modifier = Modifier) {
         ) {
             Column {
                 Text(
-                    text = "6:17",
+                    text = horaActual,
                     color = Color.White,
                     fontSize = 56.sp,
                     fontWeight = FontWeight.Light
                 )
                 Text(
-                    text = "Thu, June 04",
+                    text = fechaActual,
                     color = Color.White,
                     fontSize = 16.sp
                 )
@@ -272,8 +294,10 @@ fun PaginaDerecha(navController: NavController, modifier: Modifier = Modifier) {
         AppInfo("Calculadora", Icons.Filled.Calculate, Color(0xFF1F5D6B), accion = {
             navController.navigate("calculadora")
         }),
-        // Suburban: app ficticia (sin accion, solo el icono al final de todo)
-        AppInfo("Suburban", Icons.Filled.Home, Color(0xFF2E7D32))
+        // Suburban: abre tu app en desarrollo por su applicationId
+        AppInfo("Suburban", Icons.Filled.Home, Color(0xFF2E7D32), accion = {
+            abrirPaquete(context, "com.example.suburban")  // ⬅️ el applicationId de tu otra app
+        })
     )
 
     Column(
